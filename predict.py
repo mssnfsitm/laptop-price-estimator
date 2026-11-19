@@ -47,7 +47,7 @@ def main() -> int:
     """Run the laptop pricing program from the command line.
 
     Returns:
-        Exit code: 0 = When program doesn't have any anncouncement, 1 = When main gives announcement.
+        Exit code: 0 on success, 1 when the data or a file is invalid.
         (Code 2 is returned by argparse when argparse is incorrect.)
     """
 
