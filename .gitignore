@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+cwiczenia/
+priced_cli.csv
+priced_laptops.csv
