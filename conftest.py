@@ -3,10 +3,10 @@ import pytest
 
 @pytest.fixture
 def project_dir() -> Path:
-    """Function exists to automate project_dir.
+    """This allows the tests to locate project files regardless of where you run pytest from..
 
     Returns:
-        File path.
+        Path to the project folder (the folder containing conftest.py).
     """
     return Path(__file__).resolve().parent
  
