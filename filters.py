@@ -9,8 +9,8 @@ def filter_laptops(
 
     Args:
         laptops: Table with laptops.
-        min_price: Minimal possible price.
-        max_price: Maximal possible price, (None no-limit).
+        min_price: Minimal possible price, exclusive value.
+        max_price: Maximal possible price, (None no-limit), inclusive value.
 
     Returns:
         Laptops that fit.
