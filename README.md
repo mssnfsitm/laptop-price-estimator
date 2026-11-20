@@ -1,4 +1,4 @@
-# Wycena laptopów
+# Wycena laptopów (CLI)
 
 Program wczytuje laptopy z pliku CSV, przewiduje ich ceny za pomocą zapisanego modelu i zapisuje wyniki do nowego pliku. Pozwala też wyświetlić laptopy z podanego zakresu cen.
 
