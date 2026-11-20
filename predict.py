@@ -54,6 +54,7 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO)
 
     parser = argparse.ArgumentParser(description="Wycena laptopów z pliku CSV")
+    parser.add_argument("--version", action="version", version ="%(prog)s 0.1")
     parser.add_argument("--input", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--model", required=True)

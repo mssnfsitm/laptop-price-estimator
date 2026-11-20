@@ -266,3 +266,18 @@ def test_cli_rejects_text_ram(tmp_path, project_dir):
     assert result.returncode == 1
     assert "Błędne dane laptopów" in result.stderr
     assert not output_path.exists()
+
+def test_cli_shows_version(tmp_path, project_dir):
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(project_dir / "predict.py"),
+            "--version"
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True
+    )   
+
+    assert result.returncode == 0
+    assert "0.1" in result.stdout
