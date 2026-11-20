@@ -12,7 +12,7 @@ Plik CSV musi zawierać kolumny:
 - `brand` — marka,
 - `condition` — stan laptopa.
 
-Pojedyncze wartości mogą być puste — uzupełni je zapisany pipeline. Podane wartości wieku, RAM i pojemności dysku muszą być liczbami skończonymi (tekst, np. `16GB`, oraz `inf` są odrzucane). Wiek nie może być ujemny, a RAM i pojemność dysku muszą być większe od zera.
+Pojedyncze wartości mogą być puste — uzupełni je zapisany pipeline. Podane wartości wieku, RAM i pojemności dysku muszą być liczbami skończonymi (tekst, np. `16GB`, oraz `inf` są odrzucane). Wiek nie może być ujemny, a RAM i pojemność dysku muszą być większe od zera. Puste mogą być także marka (`brand`) i stan (`condition`).
 
 ## Uruchomienie
 
