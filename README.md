@@ -73,5 +73,3 @@ python -m pytest -q
 ```
 
 Testy sprawdzają między innymi filtrowanie cen, odrzucanie błędnych danych oraz dopuszczanie brakujących wartości.
-
-Eksperymen na gałęzi.
