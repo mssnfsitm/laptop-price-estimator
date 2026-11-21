@@ -12,7 +12,7 @@ The CSV file must contain the following columns:
 - `brand` — brand,
 - `condition` — condition of the laptop.
 
-Individual values ​​may be left empty; the saved pipeline will fill them in.Values ​​provided for age, RAM, and storage capacity must be finite numbers (text, such as '16GB', or `inf` will be rejected). Age cannot be negative, and both RAM and storage capacity must be greater than zero. The `brand` and `condition` fields may also be left empty.
+Individual values may be left empty; the saved pipeline will fill them in. Values provided for age, RAM, and storage capacity must be finite numbers (text, such as `16GB`, or `inf`, will be rejected). Age cannot be negative, and both RAM and storage capacity must be greater than zero. The `brand` and `condition` fields may also be left empty.
 
 ## Usage
 
