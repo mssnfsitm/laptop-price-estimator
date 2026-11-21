@@ -12,9 +12,9 @@ The CSV file must contain the following columns:
 - `brand` — brand,
 - `condition` — condition of the laptop.
 
-Individual values ​​may be left empty; the saved pipeline will fill them in. Values ​​provided for age, RAM, and storage capacity must be finite numbers (text, such as "16GB," or `inf` will be rejected). Age cannot be negative, and both RAM and storage capacity must be greater than zero. The `brand` and `condition` fields may also be left empty.
+Individual values ​​may be left empty; the saved pipeline will fill them in.Values ​​provided for age, RAM, and storage capacity must be finite numbers (text, such as '16GB', or `inf` will be rejected). Age cannot be negative, and both RAM and storage capacity must be greater than zero. The `brand` and `condition` fields may also be left empty.
 
-## Execution
+## Usage
 
 ### Setting Up the Environment
 
@@ -38,7 +38,9 @@ If Windows reports that "running scripts is disabled," enable scripts for the cu
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-Alternatively, you can invoke the Python interpreter from the virtual environment by using its full path: `.venv\Scripts\python.exe`. 3. Install the libraries with pinned versions:
+Alternatively, you can invoke the Python interpreter from the virtual environment by using its full path: `.venv\Scripts\python.exe`. 
+
+3. Install the libraries with pinned versions:
 
 ```powershell
 python -m pip install -r requirements.txt
