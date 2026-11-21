@@ -1,75 +1,75 @@
-# Laptop price estimator (CLI)
+# Laptop Price Estimator (CLI)
 
-Program wczytuje laptopy z pliku CSV, przewiduje ich ceny za pomocą zapisanego modelu i zapisuje wyniki do nowego pliku. Pozwala też wyświetlić laptopy z podanego zakresu cen.
+This program loads laptop data from a CSV file, predicts prices using a saved model, and writes the results to a new file. It also allows you to display laptops that fall within a specified price range.
 
-## Dane wejściowe
+## Input Data
 
-Plik CSV musi zawierać kolumny:
+The CSV file must contain the following columns:
 
-- `age_years` — wiek laptopa,
-- `ram_gb` — ilość RAM,
-- `storage_gb` — pojemność dysku,
-- `brand` — marka,
-- `condition` — stan laptopa.
+- `age_years` — age of the laptop,
+- `ram_gb` — amount of RAM,
+- `storage_gb` — storage capacity,
+- `brand` — brand,
+- `condition` — condition of the laptop.
 
-Pojedyncze wartości mogą być puste — uzupełni je zapisany pipeline. Podane wartości wieku, RAM i pojemności dysku muszą być liczbami skończonymi (tekst, np. `16GB`, oraz `inf` są odrzucane). Wiek nie może być ujemny, a RAM i pojemność dysku muszą być większe od zera. Puste mogą być także marka (`brand`) i stan (`condition`).
+Individual values may be left empty; the saved pipeline will fill them in. Values provided for age, RAM, and storage capacity must be finite numbers (text, such as `16GB`, or `inf`, will be rejected). Age cannot be negative, and both RAM and storage capacity must be greater than zero. The `brand` and `condition` fields may also be left empty.
 
-## Uruchomienie
+## Usage
 
-### Przygotowanie środowiska
+### Setting Up the Environment
 
-Wymagany Python 3.14. Polecenia wykonuj w folderze projektu (PowerShell).
+Python 3.14 is required. Run the following commands from the project folder (using PowerShell).
 
-1. Utwórz środowisko wirtualne:
+1. Create a virtual environment:
 
 ```powershell
 python -m venv .venv
 ```
 
-2. Aktywuj je (na początku linii pojawi się `(.venv)`):
+2. Activate the virtual environment (`(.venv)` will appear at the beginning of the command line):
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-Jeśli Windows zgłosi „running scripts is disabled”, zezwól na skrypty tylko w tym oknie terminala i spróbuj ponownie:
+If Windows reports that "running scripts is disabled," enable scripts for the current terminal session only and try again:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-Bez aktywacji można też wywoływać Pythona środowiska pełną ścieżką: `.venv\Scripts\python.exe`.
+Alternatively, you can invoke the Python interpreter from the virtual environment by using its full path: `.venv\Scripts\python.exe`. 
 
-3. Zainstaluj biblioteki z przypiętymi wersjami:
+3. Install the libraries with pinned versions:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### Wycena
+### Pricing
 
-Przykładowa wycena:
+Example of pricing:
 
 ```powershell
 python predict.py --input laptops_to_price.csv --output priced_cli.csv --model laptop_model.joblib --min-price 1000 --max-price 2500
 ```
 
-Wymagane są plik wejściowy oraz zapisany model `laptop_model.joblib`.
+An input file and a saved model file, `laptop_model.joblib`, are required.
 
-Plik wynikowy zawiera wszystkie wycenione laptopy. W terminalu dodatkowo pojawiają się laptopy droższe niż 1000 zł i kosztujące najwyżej 2500 zł. Pominięcie `--max-price` oznacza brak górnego limitu.
+The output file contains all the laptops that have been priced. Additionally, laptops with a price greater than 1000 PLN and up to 2500 PLN are displayed in the terminal. Omitting the `--max-price` argument means there is no upper limit.
 
-Opis dostępnych argumentów:
+Description of available arguments:
 
 ```powershell
 python predict.py --help
 ```
 
-## Sprawdzenie programu
+## Testing the program
 
-Uruchomienie wszystkich testów:
+Running all tests:
 
 ```powershell
 python -m pytest -q
 ```
 
-Testy sprawdzają między innymi filtrowanie cen, odrzucanie błędnych danych oraz dopuszczanie brakujących wartości.
+The tests cover, among other things, price filtering, the rejection of invalid data, and the handling of missing values.
