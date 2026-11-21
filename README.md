@@ -73,3 +73,7 @@ python -m pytest -q
 ```
 
 The tests cover, among other things, price filtering, the rejection of invalid data, and the handling of missing values.
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
