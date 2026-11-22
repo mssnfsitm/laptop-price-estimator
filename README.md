@@ -64,7 +64,7 @@ Description of available arguments:
 python predict.py --help
 ```
 
-## Testing the program
+## Running Tests
 
 Running all tests:
 
