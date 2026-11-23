@@ -1,5 +1,8 @@
-from laptop import Laptop
+from dataclasses import FrozenInstanceError
+
 import pytest
+
+from laptop import Laptop
 from validation import LaptopValidationError
 
 def test_laptop_keeps_given_values():
@@ -31,3 +34,36 @@ def test_laptop_repr_shows_brand():
     laptop = Laptop(age_years=2, ram_gb=16, storage_gb=512, brand="Dell")
 
     assert "Dell" in repr(laptop)
+
+
+def test_from_dict_creates_laptop():
+    data = {"age_years": 3, "ram_gb": 16, "storage_gb": 512, "brand": "Dell"}
+
+    laptop = Laptop.from_dict(data)
+
+    assert laptop == Laptop(3, 16, 512, "Dell")
+
+
+def test_from_dict_rejects_missing_field():
+    data = {"age_years": 3, "ram_gb": 16, "storage_gb": 512}
+
+    with pytest.raises(LaptopValidationError):
+        Laptop.from_dict(data)
+
+
+@pytest.mark.parametrize("age_years, expected", [
+    (0, True),
+    (1, True),
+    (2, False),
+])
+def test_is_new(age_years, expected):
+    laptop = Laptop(age_years, 16, 512, "Dell")
+
+    assert laptop.is_new == expected
+
+
+def test_laptop_is_frozen():
+    laptop = Laptop(3, 16, 512, "Dell")
+
+    with pytest.raises(FrozenInstanceError):
+        laptop.ram_gb = 32
