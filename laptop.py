@@ -1,10 +1,17 @@
+from dataclasses import dataclass
+
 from validation import LaptopValidationError
 
+
+@dataclass(frozen=True)
 class Laptop:
     """A single laptop with validated data.
 
     The data is checked when the object is created, so every Laptop
-    object always has valid values.
+    object always has valid values. The object is frozen: its fields
+    cannot be changed after creation (use dataclasses.replace instead).
+    Use Laptop.from_dict() to create a laptop from a dictionary,
+    for example a row from a CSV file.
 
     Args:
         age_years: Age of the laptop in years.
@@ -18,28 +25,51 @@ class Laptop:
             contains only spaces.
     """
 
-    def __init__(self, age_years: int, ram_gb: int, storage_gb: int, brand: str) -> None:
+    age_years: int
+    ram_gb: int
+    storage_gb: int
+    brand: str
+
+    def __post_init__(self) -> None:
         
-        if age_years < 0:
-            raise LaptopValidationError("Age cannot be negative.")
+        if self.age_years < 0:
+            raise LaptopValidationError(f"Age cannot be negative, got {self.age_years}.")
 
-        if ram_gb <= 0:
-            raise LaptopValidationError("RAM has to be greater than zero.")
+        if self.ram_gb <= 0:
+            raise LaptopValidationError(f"RAM has to be greater than zero, got {self.ram_gb}.")
 
-        if storage_gb <= 0:
-            raise LaptopValidationError("Storage has to be greater than zero.")
+        if self.storage_gb <= 0:
+            raise LaptopValidationError(f"Storage has to be greater than zero, got {self.storage_gb}.")
 
-        if brand.strip() == "":
+        if self.brand.strip() == "":
             raise LaptopValidationError("Brand cannot be empty.")
-        
-        self.age_years = age_years
-        self.ram_gb = ram_gb
-        self.storage_gb = storage_gb
-        self.brand = brand
 
-    def __repr__(self) -> str:
-        return f"Laptop(brand={self.brand!r}, age_years={self.age_years!r}, ram_gb={self.ram_gb!r}, storage_gb={self.storage_gb!r})"
+    @classmethod
+    def from_dict(cls, data: dict) -> "Laptop":
+        """Create a laptop from a dictionary with laptop data.
 
-    def __eq__(self, other) -> bool:
-        return self.brand == other.brand and self.age_years == other.age_years and self.ram_gb == other.ram_gb and self.storage_gb == other.storage_gb
+        Args:
+            data: Dictionary with the keys age_years, ram_gb,
+                storage_gb and brand.
 
+        Returns:
+            A new, validated Laptop object.
+
+        Raises:
+            LaptopValidationError: If a key is missing or a value
+                is invalid.
+        """
+        try:
+            return cls(
+                data["age_years"],
+                data["ram_gb"],
+                data["storage_gb"],
+                data["brand"]
+            )
+        except KeyError as err:
+            raise LaptopValidationError(f"Missing field: {err}.") from err
+
+    @property
+    def is_new(self) -> bool:
+        """Return True if the laptop is at most 1 year old."""
+        return self.age_years <= 1
