@@ -6,7 +6,10 @@ from filters import filter_laptops
 import sys
 import logging
 from pathlib import Path
+from timing import timer
 
+
+@timer
 def price_laptops(
     input_path: str | Path,
     output_path: str | Path,
