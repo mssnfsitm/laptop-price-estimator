@@ -33,6 +33,7 @@ def price_laptops(
 
     logging.info("Wczytuje dane laptopów.")
     laptops_to_price = pd.read_csv(input_path)
+    logging.debug("Loaded %d laptops", len(laptops_to_price))
     validate_laptops(laptops_to_price)
     logging.info("Dane przeszły sprawdzenie.")
         
@@ -54,8 +55,6 @@ def main() -> int:
         (Code 2 is returned by argparse when argparse is incorrect.)
     """
 
-    logging.basicConfig(level=logging.INFO)
-
     parser = argparse.ArgumentParser(description="Wycena laptopów z pliku CSV")
     parser.add_argument("--version", action="version", version="%(prog)s 0.1")
     parser.add_argument("--input", required=True)
@@ -63,8 +62,12 @@ def main() -> int:
     parser.add_argument("--model", required=True)
     parser.add_argument("--min-price", type=float, default=2000)
     parser.add_argument("--max-price", type=float, default=None)
+    parser.add_argument("--verbose", action="store_true")
 
     args = parser.parse_args()
+
+    level = logging.DEBUG if args.verbose else logging.INFO
+    logging.basicConfig(level=level)
             
     try:
         laptops = price_laptops(

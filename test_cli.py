@@ -281,3 +281,42 @@ def test_cli_shows_version(tmp_path, project_dir):
 
     assert result.returncode == 0
     assert "0.1" in result.stdout
+
+def test_cli_verbose_shows_debug_logs(tmp_path, project_dir):
+    output_path = tmp_path / "priced.csv"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(project_dir / "predict.py"),
+            "--input", str(project_dir / "laptops_to_price.csv"),
+            "--output", str(output_path),
+            "--model", str(project_dir / "laptop_model.joblib"),
+            "--verbose"
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True
+    )
+
+    assert result.returncode == 0
+    assert "Loaded 3 laptops" in result.stderr
+
+def test_cli_hides_debug_logs_by_default(tmp_path, project_dir):
+    output_path = tmp_path / "priced.csv"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(project_dir / "predict.py"),
+            "--input", str(project_dir / "laptops_to_price.csv"),
+            "--output", str(output_path),
+            "--model", str(project_dir / "laptop_model.joblib")
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True
+    )
+
+    assert result.returncode == 0
+    assert "Loaded 3 laptops" not in result.stderr
