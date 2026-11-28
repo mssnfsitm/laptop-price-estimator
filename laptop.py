@@ -31,15 +31,21 @@ class Laptop:
     brand: str
 
     def __post_init__(self) -> None:
-        
+
         if self.age_years < 0:
-            raise LaptopValidationError(f"Age cannot be negative, got {self.age_years}.")
+            raise LaptopValidationError(
+                f"Age cannot be negative, got {self.age_years}."
+            )
 
         if self.ram_gb <= 0:
-            raise LaptopValidationError(f"RAM has to be greater than zero, got {self.ram_gb}.")
+            raise LaptopValidationError(
+                f"RAM has to be greater than zero, got {self.ram_gb}."
+            )
 
         if self.storage_gb <= 0:
-            raise LaptopValidationError(f"Storage has to be greater than zero, got {self.storage_gb}.")
+            raise LaptopValidationError(
+                f"Storage has to be greater than zero, got {self.storage_gb}."
+            )
 
         if self.brand.strip() == "":
             raise LaptopValidationError("Brand cannot be empty.")
@@ -61,10 +67,7 @@ class Laptop:
         """
         try:
             return cls(
-                data["age_years"],
-                data["ram_gb"],
-                data["storage_gb"],
-                data["brand"]
+                data["age_years"], data["ram_gb"], data["storage_gb"], data["brand"]
             )
         except KeyError as err:
             raise LaptopValidationError(f"Missing field: {err}.") from err

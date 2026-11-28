@@ -1,5 +1,7 @@
 from pathlib import Path
+
 import pytest
+
 
 @pytest.fixture
 def project_dir() -> Path:
@@ -9,4 +11,3 @@ def project_dir() -> Path:
         Path to the project folder (the folder containing conftest.py).
     """
     return Path(__file__).resolve().parent
- 
