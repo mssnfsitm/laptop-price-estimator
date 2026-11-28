@@ -12,13 +12,15 @@ class FakeModel:
 
 @pytest.fixture
 def laptops() -> pd.DataFrame:
-    return pd.DataFrame({
-        "age_years": [2, 5],
-        "ram_gb": [16, 8],
-        "storage_gb": [512, 256],
-        "brand": ["Dell", "HP"],
-        "condition": ["Good", "Good"]
-    })
+    return pd.DataFrame(
+        {
+            "age_years": [2, 5],
+            "ram_gb": [16, 8],
+            "storage_gb": [512, 256],
+            "brand": ["Dell", "HP"],
+            "condition": ["Good", "Good"],
+        }
+    )
 
 
 def test_price_adds_predicted_price_column(laptops):

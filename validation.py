@@ -1,8 +1,10 @@
-import pandas as pd
 import numpy as np
+import pandas as pd
+
 
 class LaptopValidationError(ValueError):
     """Raised when laptop data is invalid."""
+
 
 def validate_laptops(laptops: pd.DataFrame) -> None:
     """Check that the laptop table is complete and has valid values.
@@ -17,9 +19,9 @@ def validate_laptops(laptops: pd.DataFrame) -> None:
     """
     if laptops.empty:
         raise LaptopValidationError("Plik nie zawiera laptopów.")
-    
+
     columns = ["age_years", "ram_gb", "storage_gb", "brand", "condition"]
-        
+
     for column in columns:
         if column not in laptops.columns:
             raise LaptopValidationError(f"Brakuje wymaganej kolumny: {column}")
@@ -32,7 +34,7 @@ def validate_laptops(laptops: pd.DataFrame) -> None:
     if np.isinf(ram).any():
         raise LaptopValidationError("RAM musi być skończoną liczbą.")
 
-    if(ram <= 0).any():
+    if (ram <= 0).any():
         raise LaptopValidationError("RAM musi być większy od zera.")
 
     try:
@@ -43,7 +45,7 @@ def validate_laptops(laptops: pd.DataFrame) -> None:
     if np.isinf(age).any():
         raise LaptopValidationError("Wiek musi być skończoną liczbą.")
 
-    if(age < 0).any():
+    if (age < 0).any():
         raise LaptopValidationError("Wiek laptopa nie może być ujemny.")
 
     try:
@@ -54,5 +56,5 @@ def validate_laptops(laptops: pd.DataFrame) -> None:
     if np.isinf(storage).any():
         raise LaptopValidationError("Pojemność dysku musi być skończoną liczbą.")
 
-    if(storage <= 0).any():
+    if (storage <= 0).any():
         raise LaptopValidationError("Dysk musi być większy od zera.")
