@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+norecursedirs = ["cwiczenia", "study_log", ".venv"]
+addopts = "--cov=. --cov-report=term-missing"
+
+[tool.coverage.run]
+omit = ["cwiczenia/*", "test_*.py", "conftest.py"]
