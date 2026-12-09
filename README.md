@@ -1,4 +1,4 @@
-# Laptop Price Estimator (CLI)
+# Laptop Price Estimator
 
 This program loads laptop data from a CSV file, predicts prices using a saved model, and writes the results to a new file. It also allows you to display laptops that fall within a specified price range.
 
@@ -63,6 +63,30 @@ Description of available arguments:
 ```powershell
 python predict.py --help
 ```
+
+## API (work in progress)
+
+The model can also be used through a REST API built with FastAPI. The model is loaded once, when the server starts.
+
+Start the server:
+
+```powershell
+uvicorn api:app --reload
+```
+
+Then open http://127.0.0.1:8000/docs and try `POST /predict` with a request body like this:
+
+```json
+{"age_years": 2, "ram_gb": 16, "storage_gb": 512, "brand": "Dell", "condition": "good"}
+```
+
+Example response:
+
+```json
+{"price_pln": 2939.33}
+```
+
+Invalid data (for example an unknown brand or RAM below 4 GB) returns status `422` with a description of the error.
 
 ## Running Tests
 
