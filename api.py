@@ -1,8 +1,8 @@
 from contextlib import asynccontextmanager
-from typing import Literal
+from typing import Annotated, Literal
 
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel, Field
 
 from pricer import LaptopPricer
@@ -29,9 +29,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
+def get_pricer():
+    return app.state.pricer
+
+
 @app.post("/predict", response_model=PriceOut)
-def predict(laptop: LaptopIn):
+def predict(laptop: LaptopIn, pricer: Annotated[LaptopPricer, Depends(get_pricer)]):
     table = pd.DataFrame([laptop.model_dump()])
-    result = app.state.pricer.price(table)
+    result = pricer.price(table)
     price = result["predicted_price_pln"].iloc[0]
     return {"price_pln": round(float(price), 2)}

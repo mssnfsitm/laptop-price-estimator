@@ -43,6 +43,7 @@ def test_price_rejects_missing_column(laptops):
     with pytest.raises(LaptopValidationError):
         pricer.price(laptops.drop(columns=["condition"]))
 
+
 def test_from_path_loads_model(project_dir):
     model_path = project_dir / "laptop_model.joblib"
 
