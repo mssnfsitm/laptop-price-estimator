@@ -1,7 +1,9 @@
 import pandas as pd
 import pytest
+from fastapi.testclient import TestClient
 
 from api import app, get_pricer
+from validation import LaptopValidationError
 
 
 @pytest.fixture
@@ -56,3 +58,57 @@ def test_predict_returns_fake_price(client, laptop):
     app.dependency_overrides.clear()
 
     assert response.json()["price_pln"] == 1000.0
+
+
+class BrokenPricer:
+    def price(self, table):
+        raise LaptopValidationError("RAM must be greater than zero.")
+
+
+def get_broken_pricer():
+    return BrokenPricer()
+
+
+def test_predict_returns_400_for_invalid_laptop(client, laptop):
+    app.dependency_overrides[get_pricer] = get_broken_pricer
+
+    response = client.post("/predict", json=laptop)
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_laptop"
+    assert response.json()["detail"] == "RAM must be greater than zero."
+
+
+class CrashingPricer:
+    def price(self, table):
+        raise RuntimeError("secret path C:/models/laptop_model.joblib")
+
+
+def get_crashing_pricer():
+    return CrashingPricer()
+
+
+def test_predict_hides_unexpected_errors(laptop):
+    app.dependency_overrides[get_pricer] = get_crashing_pricer
+
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post("/predict", json=laptop)
+    app.dependency_overrides.clear()
+
+    assert response.status_code == 500
+    assert "secret" not in response.text
+
+
+def test_brand_supported(client):
+    response = client.get("/brands/Dell")
+
+    assert response.status_code == 200
+    assert response.json()["supported"] is True
+
+
+def test_brand_not_supported(client):
+    response = client.get("/brands/Apple")
+
+    assert response.status_code == 404
+    assert response.json()["error"] == "http_error"
