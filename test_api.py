@@ -98,6 +98,7 @@ def test_predict_hides_unexpected_errors(laptop):
 
     assert response.status_code == 500
     assert "secret" not in response.text
+    assert "X-Request-ID" in response.headers
 
 
 def test_brand_supported(client):
@@ -112,3 +113,9 @@ def test_brand_not_supported(client):
 
     assert response.status_code == 404
     assert response.json()["error"] == "http_error"
+
+
+def test_response_has_request_id(client):
+    response = client.get("/brands/Dell")
+
+    assert "X-Request-ID" in response.headers

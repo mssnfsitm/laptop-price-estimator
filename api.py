@@ -1,3 +1,7 @@
+import logging
+import os
+import time
+import uuid
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
@@ -8,6 +12,9 @@ from pydantic import BaseModel, Field
 
 from pricer import LaptopPricer
 from validation import LaptopValidationError
+
+logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+logger = logging.getLogger(__name__)
 
 
 class LaptopIn(BaseModel):
@@ -31,6 +38,25 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    request_id = uuid.uuid4().hex[:8]
+    request.state.request_id = request_id
+    start = time.perf_counter()
+    response = await call_next(request)
+    end = time.perf_counter()
+    logger.info(
+        "[%s] %s %s -> %s (%.3f s)",
+        request_id,
+        request.method,
+        request.url.path,
+        response.status_code,
+        end - start,
+    )
+    response.headers["X-Request-ID"] = request_id
+    return response
+
+
 @app.exception_handler(LaptopValidationError)
 async def handle_laptop_error(request: Request, exc: LaptopValidationError):
     return JSONResponse(
@@ -41,9 +67,11 @@ async def handle_laptop_error(request: Request, exc: LaptopValidationError):
 
 @app.exception_handler(Exception)
 async def handle_other_errors(request: Request, exc: Exception):
+    logger.error("[%s] Unexpected error", request.state.request_id, exc_info=exc)
     return JSONResponse(
         status_code=500,
         content={"error": "internal_error", "detail": "Something went wrong."},
+        headers={"X-Request-ID": request.state.request_id},
     )
 
 
