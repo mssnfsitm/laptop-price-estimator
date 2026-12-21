@@ -6,10 +6,11 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 import pandas as pd
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from filters import filter_laptops
 from pricer import LaptopPricer
 from validation import LaptopValidationError
 
@@ -36,6 +37,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+router = APIRouter(prefix="/v1")
 
 
 @app.middleware("http")
@@ -95,6 +99,23 @@ def predict(laptop: LaptopIn, pricer: Annotated[LaptopPricer, Depends(get_pricer
     return {"price_pln": round(float(price), 2)}
 
 
+@router.post("/predict/batch")
+def predict_batch(
+    laptops: Annotated[list[LaptopIn], Field(min_length=1, max_length=100)],
+    pricer: Annotated[LaptopPricer, Depends(get_pricer)],
+    min_price: float = 0,
+    max_price: float | None = None,
+):
+    table = pd.DataFrame([laptop.model_dump() for laptop in laptops])
+    result = pricer.price(table)
+    try:
+        result = filter_laptops(result, min_price, max_price)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    prices = [round(float(price), 2) for price in result["predicted_price_pln"]]
+    return {"prices": prices}
+
+
 SUPPORTED_BRANDS = ["Lenovo", "Dell", "Asus", "HP", "Acer"]
 
 
@@ -103,3 +124,6 @@ def check_brand(brand: str):
     if brand not in SUPPORTED_BRANDS:
         raise HTTPException(status_code=404, detail="Brand not supported")
     return {"brand": brand, "supported": True}
+
+
+app.include_router(router)
