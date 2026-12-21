@@ -119,3 +119,26 @@ def test_response_has_request_id(client):
     response = client.get("/brands/Dell")
 
     assert "X-Request-ID" in response.headers
+
+
+def test_predict_batch_returns_prices(client, laptop):
+    response = client.post("/v1/predict/batch", json=[laptop, laptop])
+
+    assert response.status_code == 200
+    assert len(response.json()["prices"]) == 2
+
+
+def test_predict_batch_rejects_empty_list(client):
+    response = client.post("/v1/predict/batch", json=[])
+
+    assert response.status_code == 422
+
+
+def test_predict_batch_rejects_bad_price_range(client, laptop):
+    response = client.post(
+        "/v1/predict/batch",
+        params={"min_price": 3000, "max_price": 1000},
+        json=[laptop]
+        )
+
+    assert response.status_code == 400
