@@ -17,6 +17,12 @@ def laptop():
     }
 
 
+@pytest.fixture
+def auth_headers(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test-key")
+    return {"X-API-Key": "test-key"}
+
+
 def test_predict_returns_price(client, laptop):
 
     response = client.post("/predict", json=laptop)
@@ -121,24 +127,43 @@ def test_response_has_request_id(client):
     assert "X-Request-ID" in response.headers
 
 
-def test_predict_batch_returns_prices(client, laptop):
-    response = client.post("/v1/predict/batch", json=[laptop, laptop])
+def test_predict_batch_returns_prices(client, laptop, auth_headers):
+    response = client.post(
+        "/v1/predict/batch", json=[laptop, laptop], headers=auth_headers
+    )
 
     assert response.status_code == 200
     assert len(response.json()["prices"]) == 2
 
 
-def test_predict_batch_rejects_empty_list(client):
-    response = client.post("/v1/predict/batch", json=[])
+def test_predict_batch_rejects_empty_list(client, auth_headers):
+    response = client.post("/v1/predict/batch", json=[], headers=auth_headers)
 
     assert response.status_code == 422
 
 
-def test_predict_batch_rejects_bad_price_range(client, laptop):
+def test_predict_batch_rejects_bad_price_range(client, laptop, auth_headers):
     response = client.post(
         "/v1/predict/batch",
         params={"min_price": 3000, "max_price": 1000},
-        json=[laptop]
-        )
+        json=[laptop],
+        headers=auth_headers,
+    )
 
     assert response.status_code == 400
+
+
+def test_predict_batch_rejects_wrong_key(client, laptop, auth_headers):
+    response = client.post(
+        "/v1/predict/batch", json=[laptop], headers={"X-API-Key": "wrong"}
+    )
+
+    assert response.status_code == 401
+
+
+def test_predict_batch_closed_without_server_key(client, laptop, monkeypatch):
+    monkeypatch.delenv("API_KEY", raising=False)
+
+    response = client.post("/v1/predict/batch", json=[laptop])
+
+    assert response.status_code == 401
