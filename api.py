@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 import pandas as pd
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -39,7 +39,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
-router = APIRouter(prefix="/v1")
+def check_api_key(x_api_key: Annotated[str | None, Header()] = None):
+    expected_key = os.getenv("API_KEY")
+    if not expected_key or x_api_key != expected_key:
+        raise HTTPException(status_code=401, detail="Invalid API key")
+
+
+router = APIRouter(prefix="/v1", dependencies=[Depends(check_api_key)])
 
 
 @app.middleware("http")
