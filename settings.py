@@ -7,6 +7,7 @@ class Settings(BaseSettings):
 
     api_key: SecretStr | None = None
     log_level: str = "INFO"
+    model_path: str = "laptop_model.joblib"
 
 
 def get_settings():

@@ -32,7 +32,7 @@ class PriceOut(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.pricer = LaptopPricer.from_path("laptop_model.joblib")
+    app.state.pricer = LaptopPricer.from_path(get_settings().model_path)
     yield
 
 
