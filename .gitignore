@@ -7,3 +7,4 @@ analysis_raport.csv
 CLAUDE.md
 POSTEPY.md
 .coverage
+.env

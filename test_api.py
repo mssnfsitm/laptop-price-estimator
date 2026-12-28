@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import app, get_pricer
+from settings import Settings, get_settings
 from validation import LaptopValidationError
 
 
@@ -162,7 +163,9 @@ def test_predict_batch_rejects_wrong_key(client, laptop, auth_headers):
 
 
 def test_predict_batch_closed_without_server_key(client, laptop, monkeypatch):
-    monkeypatch.delenv("API_KEY", raising=False)
+    monkeypatch.setitem(
+        app.dependency_overrides, get_settings, lambda: Settings(api_key=None)
+    )
 
     response = client.post("/v1/predict/batch", json=[laptop])
 

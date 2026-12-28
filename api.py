@@ -1,5 +1,4 @@
 import logging
-import os
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -12,9 +11,10 @@ from pydantic import BaseModel, Field
 
 from filters import filter_laptops
 from pricer import LaptopPricer
+from settings import Settings, get_settings
 from validation import LaptopValidationError
 
-logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+logging.basicConfig(level=get_settings().log_level)
 logger = logging.getLogger(__name__)
 
 
@@ -39,9 +39,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
-def check_api_key(x_api_key: Annotated[str | None, Header()] = None):
-    expected_key = os.getenv("API_KEY")
-    if not expected_key or x_api_key != expected_key:
+def check_api_key(
+    settings: Annotated[Settings, Depends(get_settings)],
+    x_api_key: Annotated[str | None, Header()] = None,
+):
+    if not settings.api_key or x_api_key != settings.api_key.get_secret_value():
         raise HTTPException(status_code=401, detail="Invalid API key")
 
 
