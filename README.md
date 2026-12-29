@@ -88,6 +88,24 @@ Example response:
 
 Invalid data (for example an unknown brand or RAM below 4 GB) returns status `422` with a description of the error.
 
+## Web page
+
+A simple Streamlit page lets you enter the laptop details and see the estimated price. The page does not calculate anything itself, it asks the API.
+
+You need two terminals. In the first one, start the API:
+
+```powershell
+uvicorn api:app
+```
+
+In the second one, start the page:
+
+```powershell
+streamlit run streamlit_app.py
+```
+
+If the API runs at a different address, set `API_URL` in the `.env` file.
+
 ## Running Tests
 
 Running all tests:

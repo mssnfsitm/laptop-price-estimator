@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     api_key: SecretStr | None = None
     log_level: str = "INFO"
     model_path: str = "laptop_model.joblib"
+    api_url: str = "http://127.0.0.1:8000"
 
 
 def get_settings():
